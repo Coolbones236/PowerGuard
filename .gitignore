@@ -1,0 +1,68 @@
+# =========================
+# Guard Sentinel Specific
+# =========================
+# Local environment variables (Pushover keys, hashed PIN) and temp/backup files
+.env
+.env.*
+.env-*.tmp
+!.env.example
+
+# Runtime state, event history, offline alert queue, and locks
+sentinel_events.jsonl
+sentinel_ui.json
+sentinel_alert_queue.json
+.alert-queue-*.tmp
+.ui-state-*.tmp
+.guard-sentinel.lock
+
+# Exported and runtime log files
+sentinel_*.log
+*.log
+
+# Local credentials and OAuth tokens
+credentials.json
+oauth_client.json
+oauth_clients.json
+token.json
+
+# Captured webcam and screenshot evidence
+evidence/
+logs/
+screenshots/
+captures/
+evidence_*.jpg
+intruder_burst.jpg
+
+# =========================
+# PyInstaller Build Output
+# =========================
+build/
+dist/
+*.spec
+
+# =========================
+# Python & Test Artifacts
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# =========================
+# Virtual Environments
+# =========================
+venv/
+env/
+.venv/
+
+# =========================
+# OS & Editor Files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -85,19 +85,32 @@ class TacticalPINPad(ctk.CTkToplevel):
         self._attempts = 0
         self._lockout_job = None
 
+        ctk.CTkFrame(self, fg_color=COLOR_SAFE, corner_radius=0, height=3).pack(fill="x")
         ctk.CTkLabel(
             self,
             text=f"> {title}",
             font=FONT_MAIN_B,
             text_color=COLOR_SAFE,
-        ).pack(pady=(22, 0))
-        self.lbl_display = ctk.CTkLabel(
+        ).pack(pady=(18, 0))
+
+        display_box = ctk.CTkFrame(
             self,
+            fg_color=BG_CARD,
+            corner_radius=0,
+            border_width=1,
+            border_color=BORDER_COLOR,
+            width=222,
+            height=46,
+        )
+        display_box.pack(pady=(12, 16))
+        display_box.pack_propagate(False)
+        self.lbl_display = ctk.CTkLabel(
+            display_box,
             text="",
             font=FONT_HEADER,
             text_color=TEXT_MUTED,
         )
-        self.lbl_display.pack(pady=(14, 18))
+        self.lbl_display.pack(expand=True, fill="both", padx=2, pady=2)
 
         grid_frame = ctk.CTkFrame(self, fg_color="transparent")
         grid_frame.pack()
@@ -109,18 +122,19 @@ class TacticalPINPad(ctk.CTkToplevel):
                 self._btn_click(x)
 
             is_ent = btn == "ENT"
+            is_clr = btn == "CLR"
             ctk.CTkButton(
                 grid_frame,
                 text=btn,
                 font=FONT_HEADER,
-                width=64,
-                height=64,
+                width=66,
+                height=62,
                 corner_radius=0,
                 fg_color=COLOR_SAFE if is_ent else BG_CARD,
                 border_color=COLOR_SAFE if is_ent else BORDER_COLOR,
                 border_width=1,
-                hover_color="#00cc00" if is_ent else BG_RAISED,
-                text_color="#000000" if is_ent else TEXT_MAIN,
+                hover_color="#00cc00" if is_ent else ("#2a0a0a" if is_clr else BG_RAISED),
+                text_color="#000000" if is_ent else (COLOR_DANGER if is_clr else TEXT_MAIN),
                 command=action,
             ).grid(row=row, column=col, padx=5, pady=5)
             col += 1

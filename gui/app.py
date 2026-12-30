@@ -24,6 +24,7 @@ from gui.common import (
     COLOR_DANGER,
     COLOR_SAFE,
     COLOR_WARN,
+    DIVIDER_COLOR,
     FONT_APP_SUB,
     FONT_APP_TITLE,
     FONT_HINT,
@@ -192,9 +193,10 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             self._refresh_evidence()
 
     def _nav_item(self, parent, key, label, shortcut):
-        row = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0, height=38)
+        row = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0, height=36)
         row.pack(fill="x", pady=2, padx=10)
-        bar = ctk.CTkFrame(row, width=3, fg_color="transparent", corner_radius=0)
+        row.pack_propagate(False)
+        bar = ctk.CTkFrame(row, width=3, height=36, fg_color="transparent", corner_radius=0)
         bar.pack(side="left", fill="y")
         btn = ctk.CTkButton(
             row,
@@ -209,15 +211,15 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             command=lambda: self.select_frame(key),
         )
         btn.pack(side="left", fill="x", expand=True)
-        ctk.CTkLabel(row, text=shortcut, font=FONT_HINT, text_color=TEXT_DIM).pack(
-            side="right", padx=10
-        )
+        lbl_sc = ctk.CTkLabel(row, text=shortcut, font=FONT_HINT, text_color=TEXT_DIM)
+        lbl_sc.pack(side="right", padx=(4, 10))
+        lbl_sc.bind("<Button-1>", lambda _e: self.select_frame(key))
         self.nav[key] = (bar, btn, label, row)
 
     # ------------------------------------------------------------ sidebar
     def _build_sidebar(self):
         sidebar_wrap = ctk.CTkFrame(
-            self, fg_color=BG_SIDEBAR, corner_radius=0, width=210
+            self, fg_color=BG_SIDEBAR, corner_radius=0, width=224
         )
         sidebar_wrap.grid(row=0, column=0, sticky="nsew", pady=(4, 0))
         sidebar_wrap.grid_propagate(False)
@@ -230,13 +232,13 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         sidebar.pack(side="left", fill="both", expand=True)
 
         title_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
-        title_frame.pack(pady=(18, 14), padx=14, anchor="w")
+        title_frame.pack(fill="x", pady=(18, 14), padx=16)
         ctk.CTkLabel(
             title_frame, text="GUARD", font=FONT_APP_TITLE, text_color=COLOR_SAFE
         ).pack(anchor="w")
         ctk.CTkLabel(
-            title_frame, text="SENTINEL", font=FONT_APP_SUB, text_color=TEXT_MUTED
-        ).pack(anchor="w")
+            title_frame, text="SENTINEL // TACTICAL", font=FONT_APP_SUB, text_color=TEXT_MUTED
+        ).pack(anchor="w", pady=(1, 0))
 
         self.side_pill = ctk.CTkFrame(
             sidebar,
@@ -245,7 +247,7 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             border_width=1,
             border_color=BORDER_GREEN,
         )
-        self.side_pill.pack(fill="x", padx=12, pady=(0, 14))
+        self.side_pill.pack(fill="x", padx=14, pady=(0, 14))
         pill_top = ctk.CTkFrame(self.side_pill, fg_color="transparent")
         pill_top.pack(fill="x", padx=10, pady=(10, 2))
         self.side_led = make_led(pill_top, BG_CARD)
@@ -261,9 +263,9 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             text_color=TEXT_MUTED,
             anchor="w",
             justify="left",
-            wraplength=165,
+            wraplength=172,
         )
-        self.side_sub.pack(anchor="w", padx=10, pady=(0, 10))
+        self.side_sub.pack(anchor="w", padx=10, pady=(2, 10))
 
         nav = ctk.CTkFrame(sidebar, fg_color="transparent")
         nav.pack(fill="x")
@@ -272,11 +274,15 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         self._nav_item(nav, "vault", "EVIDENCE VAULT", "^2")
         self._nav_item(nav, "settings", "SETTINGS", "^3")
 
+        ctk.CTkFrame(sidebar, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).pack(
+            fill="x", padx=14, pady=(14, 14)
+        )
+
         self.btn_toggle = ctk.CTkButton(
             sidebar,
             text="[ ARM SYSTEM ]",
             font=FONT_MAIN_B,
-            fg_color="transparent",
+            fg_color="#041404",
             border_color=COLOR_SAFE,
             border_width=1,
             corner_radius=0,
@@ -285,22 +291,27 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             height=40,
             command=self._cmd_toggle,
         )
-        self.btn_toggle.pack(fill="x", padx=12, pady=(16, 0))
+        self.btn_toggle.pack(fill="x", padx=14)
         self.lbl_toggle_hint = ctk.CTkLabel(
             sidebar, text="", font=("Consolas", 10), text_color=TEXT_MUTED
         )
-        self.lbl_toggle_hint.pack(pady=(4, 0))
+        self.lbl_toggle_hint.pack(pady=(5, 0))
+
+        ctk.CTkFrame(sidebar, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).pack(
+            fill="x", padx=14, pady=(12, 12)
+        )
 
         sensors = ctk.CTkFrame(sidebar, fg_color="transparent")
-        sensors.pack(fill="x", padx=12, pady=(14, 0))
+        sensors.pack(fill="x", padx=14)
         self.lbl_sensors = ctk.CTkLabel(
             sensors,
             text="ACTIVE SENSORS 8/8",
-            font=("Consolas", 10),
+            font=("Consolas", 10, "bold"),
             text_color=TEXT_MUTED,
             anchor="w",
+            cursor="hand2",
         )
-        self.lbl_sensors.pack(anchor="w", pady=(0, 6))
+        self.lbl_sensors.pack(anchor="w", pady=(0, 8))
         self.lbl_sensors.bind("<Button-1>", lambda e: self.select_frame("settings"))
         sensor_grid = ctk.CTkFrame(sensors, fg_color="transparent")
         sensor_grid.pack(fill="x")
@@ -308,12 +319,14 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         self.sensor_dots = {}
         for i, (key, label) in enumerate(SENSOR_LABELS.items()):
             cell = ctk.CTkFrame(sensor_grid, fg_color="transparent")
-            cell.grid(row=i // 2, column=i % 2, sticky="w", pady=2)
+            cell.grid(row=i // 2, column=i % 2, sticky="w", pady=3)
             dot = make_led(cell, BG_SIDEBAR, size=6)
             dot[0].pack(side="left")
-            ctk.CTkLabel(
-                cell, text=" " + label, font=("Consolas", 10), text_color=TEXT_MUTED
-            ).pack(side="left")
+            lbl = ctk.CTkLabel(
+                cell, text=" " + label, font=("Consolas", 10), text_color=TEXT_MUTED, cursor="hand2"
+            )
+            lbl.pack(side="left")
+            lbl.bind("<Button-1>", lambda _e: self.select_frame("settings"))
             self.sensor_dots[key] = dot
 
         btn_hide = ctk.CTkButton(
@@ -321,13 +334,16 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
             text="[v] HIDE TO TRAY",
             font=FONT_HINT,
             fg_color="transparent",
+            border_width=1,
+            border_color=DIVIDER_COLOR,
             text_color=TEXT_MUTED,
             hover_color="#111111",
             corner_radius=0,
+            height=32,
             anchor="w",
             command=self.hide_to_tray,
         )
-        btn_hide.pack(side="bottom", fill="x", padx=10, pady=12)
+        btn_hide.pack(side="bottom", fill="x", padx=14, pady=14)
 
     # ---- window branding & remembered window state
     def _apply_window_icon(self):
@@ -591,6 +607,7 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         if sig[0] == "arming":
             self.btn_toggle.configure(
                 text=f"[ CANCEL · {sig[1]}S ]",
+                fg_color="#1c1400",
                 border_color=COLOR_AMBER,
                 text_color=COLOR_AMBER,
                 hover_color="#2a1f00",
@@ -599,6 +616,7 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         elif sig[0] == "armed":
             self.btn_toggle.configure(
                 text="[ DISARM SYSTEM ]",
+                fg_color="#1c0505",
                 border_color=COLOR_DANGER,
                 text_color=COLOR_DANGER,
                 hover_color="#2a0a0a",
@@ -607,6 +625,7 @@ class GuardGUI(PinAuthMixin, DashboardMixin, VaultMixin, SettingsMixin, ctk.CTk)
         else:
             self.btn_toggle.configure(
                 text="[ ARM SYSTEM ]",
+                fg_color="#041404",
                 border_color=COLOR_SAFE,
                 text_color=COLOR_SAFE,
                 hover_color=BG_RAISED,

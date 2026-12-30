@@ -12,12 +12,16 @@ from gui.common import (
     BG_CARD,
     BG_RAISED,
     BORDER_COLOR,
+    BORDER_HOVER,
     COLOR_DANGER,
     COLOR_SAFE,
+    DIVIDER_COLOR,
     FONT_HEADER,
     FONT_HINT,
     FONT_MAIN,
     FONT_MAIN_B,
+    SCROLLBAR_HOVER,
+    SCROLLBAR_THUMB,
     TEXT_DIM,
     TEXT_MAIN,
     TEXT_MUTED,
@@ -53,6 +57,8 @@ class EvidenceViewer(ctk.CTkToplevel):
         self._blank = ctk.CTkImage(Image.new("RGB", (1, 1), BG_CARD), size=(1, 1))
         self._img = None
 
+        ctk.CTkFrame(self, fg_color=COLOR_SAFE, corner_radius=0, height=3).pack(fill="x")
+
         self.lbl_name = ctk.CTkLabel(
             self, text="", font=FONT_MAIN_B, text_color=COLOR_SAFE
         )
@@ -60,17 +66,25 @@ class EvidenceViewer(ctk.CTkToplevel):
         self.lbl_meta = ctk.CTkLabel(
             self, text="", font=FONT_HINT, text_color=TEXT_MUTED
         )
-        self.lbl_meta.pack(pady=(0, 6))
+        self.lbl_meta.pack(pady=(2, 8))
 
-        self.lbl_img = ctk.CTkLabel(
+        img_wrap = ctk.CTkFrame(
             self,
-            text="",
             fg_color=BG_CARD,
+            corner_radius=0,
+            border_width=1,
+            border_color=BORDER_COLOR,
+        )
+        img_wrap.pack(fill="both", expand=True, padx=20, pady=6)
+        self.lbl_img = ctk.CTkLabel(
+            img_wrap,
+            text="",
+            fg_color="transparent",
             corner_radius=0,
             text_color=TEXT_MUTED,
             font=FONT_MAIN,
         )
-        self.lbl_img.pack(fill="both", expand=True, padx=20, pady=6)
+        self.lbl_img.pack(fill="both", expand=True, padx=8, pady=8)
 
         bar = ctk.CTkFrame(self, fg_color="transparent")
         bar.pack(pady=(6, 16))
@@ -183,11 +197,19 @@ class VaultMixin:
             info_row, text="", font=FONT_HINT, text_color=TEXT_MUTED
         )
         self.lbl_vault_info.pack(side="left")
-        self.opt_range = ctk.CTkOptionMenu(
+        range_wrap = ctk.CTkFrame(
             info_row,
+            fg_color=BG_CARD,
+            corner_radius=0,
+            border_width=1,
+            border_color=BORDER_COLOR,
+        )
+        range_wrap.pack(side="right")
+        self.opt_range = ctk.CTkOptionMenu(
+            range_wrap,
             values=list(VAULT_RANGES),
-            width=130,
-            height=28,
+            width=136,
+            height=26,
             corner_radius=0,
             font=FONT_HINT,
             dropdown_font=FONT_HINT,
@@ -201,7 +223,7 @@ class VaultMixin:
             command=self._on_vault_range,
         )
         self.opt_range.set(self._vault_range)
-        self.opt_range.pack(side="left", padx=14)
+        self.opt_range.pack(padx=1, pady=1)
 
         bar = ctk.CTkFrame(self.vault_frame, fg_color="transparent")
         bar.grid(row=2, column=0, sticky="ew", padx=25, pady=(0, 12))
@@ -243,10 +265,12 @@ class VaultMixin:
             corner_radius=0,
             border_width=1,
             border_color=BORDER_COLOR,
+            scrollbar_fg_color=BG_APP,
+            scrollbar_button_color=SCROLLBAR_THUMB,
+            scrollbar_button_hover_color=SCROLLBAR_HOVER,
         )
         self.gallery.grid(row=3, column=0, sticky="nsew", padx=25, pady=(0, 22))
-        for c in range(VAULT_COLS):
-            self.gallery.grid_columnconfigure(c, weight=1)
+        self.gallery.grid_columnconfigure(0, weight=1)
 
     def _trigger_for(self, dt):
         for adt, pr, text in reversed(self.alarm_events):
@@ -312,9 +336,10 @@ class VaultMixin:
         of_all = f" OF {len(all_files)}" if len(files) != len(all_files) else ""
         active_path = os.path.abspath(evidence_dir)
         max_files = getattr(config, "MAX_EVIDENCE_FILES", 50)
+        cap_word = "CAPTURE" if len(files) == 1 else "CAPTURES"
         self.lbl_vault_info.configure(
             text=(
-                f"{len(files)}{of_all} CAPTURES · {fmt_size(total).upper()}"
+                f"{len(files)}{of_all} {cap_word} · {fmt_size(total).upper()}"
                 f" · RETAIN {max_files} · {active_path}"
             )
         )
@@ -323,7 +348,7 @@ class VaultMixin:
 
         if not files:
             empty = ctk.CTkFrame(self.gallery, fg_color="transparent")
-            empty.grid(row=0, column=0, columnspan=VAULT_COLS, pady=(110, 40))
+            empty.grid(row=0, column=0, pady=(130, 40))
             ctk.CTkLabel(
                 empty,
                 text="> NO EVIDENCE CAPTURED YET"
@@ -371,9 +396,11 @@ class VaultMixin:
             key=lambda item: item[0],
             reverse=True,
         )
+        inc_word = "INCIDENT" if len(ordered) == 1 else "INCIDENTS"
+        cap_word = "CAPTURE" if len(files) == 1 else "CAPTURES"
         self.lbl_vault_info.configure(
             text=(
-                f"{len(ordered)} INCIDENTS · {len(files)} CAPTURES · "
+                f"{len(ordered)} {inc_word} · {len(files)} {cap_word} · "
                 f"{fmt_size(total).upper()} · RETAIN {max_files}"
             )
         )
@@ -393,15 +420,14 @@ class VaultMixin:
         card.grid(
             row=row,
             column=0,
-            columnspan=VAULT_COLS,
             sticky="ew",
-            padx=10,
-            pady=(10, 4),
+            padx=12,
+            pady=(12, 4),
         )
-        card.grid_columnconfigure((0, 1, 2, 3), weight=1)
+        card.grid_columnconfigure(0, weight=1)
 
         header = ctk.CTkFrame(card, fg_color="transparent")
-        header.grid(row=0, column=0, columnspan=4, sticky="ew", padx=12, pady=(10, 6))
+        header.grid(row=0, column=0, sticky="ew", padx=14, pady=(12, 8))
         var = ctk.BooleanVar(value=False)
         for path in paths:
             self._select_vars[path] = var
@@ -450,18 +476,23 @@ class VaultMixin:
             ),
         ).pack(side="right", padx=(0, 8))
 
-        slot_paths = paths[:4]
+        ctk.CTkFrame(card, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).grid(
+            row=1, column=0, sticky="ew", padx=14, pady=(0, 8)
+        )
+
+        strip = ctk.CTkFrame(card, fg_color="transparent")
+        strip.grid(row=2, column=0, sticky="w", padx=14, pady=(2, 8))
+
+        slot_paths = paths[:VAULT_COLS]
         for col, path in enumerate(slot_paths):
             frame = ctk.CTkFrame(
-                card,
+                strip,
                 fg_color=BG_APP,
                 corner_radius=0,
                 border_width=1,
                 border_color=BORDER_COLOR,
-                width=168,
-                height=118,
             )
-            frame.grid(row=1, column=col, padx=8, pady=(4, 8), sticky="n")
+            frame.pack(side="left", padx=(0, 12), pady=2)
             thumb = self._get_thumb(path)
             is_screen = "_screen" in os.path.basename(path)
             label = ctk.CTkLabel(
@@ -474,19 +505,31 @@ class VaultMixin:
                 text_color=TEXT_MUTED,
                 width=THUMB_W,
                 height=THUMB_H,
+                cursor="hand2",
             )
-            label.pack(padx=6, pady=(6, 2))
+            label.pack(padx=6, pady=(6, 4))
             label.bind("<Button-1>", lambda e, p=path: self._open_viewer(p))
+            label.bind(
+                "<Enter>",
+                lambda _e, f=frame: f.configure(border_color=BORDER_HOVER),
+                add="+",
+            )
+            label.bind(
+                "<Leave>",
+                lambda _e, f=frame: f.configure(border_color=BORDER_COLOR),
+                add="+",
+            )
             kind = "SCREENSHOT" if is_screen else f"FRAME {col + 1}"
             ctk.CTkLabel(
                 frame, text=kind, font=("Consolas", 10), text_color=TEXT_MUTED
             ).pack(pady=(0, 6))
 
         footer = ctk.CTkFrame(card, fg_color="transparent")
-        footer.grid(row=2, column=0, columnspan=4, sticky="w", padx=12, pady=(0, 10))
+        footer.grid(row=3, column=0, sticky="w", padx=14, pady=(2, 12))
+        extra = f" (+{len(paths) - VAULT_COLS} MORE)" if len(paths) > VAULT_COLS else ""
         ctk.CTkLabel(
             footer,
-            text=f"{len(paths)} FILE{'S' if len(paths) != 1 else ''} · CAPTURE PRESERVED · ",
+            text=f"{len(paths)} FILE{'S' if len(paths) != 1 else ''}{extra} · CAPTURE PRESERVED · ",
             font=("Consolas", 10),
             text_color=TEXT_MUTED,
         ).pack(side="left")

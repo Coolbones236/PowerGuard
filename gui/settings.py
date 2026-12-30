@@ -11,20 +11,25 @@ import config
 from gui.common import (
     BG_APP,
     BG_CARD,
+    BG_INPUT,
     BORDER_COLOR,
     COLOR_DANGER,
     COLOR_SAFE,
     DEFAULT_EVIDENCE_DIR,
+    DIVIDER_COLOR,
     FONT_HEADER,
     FONT_HINT,
     FONT_LOG,
     FONT_MAIN,
     FONT_MAIN_B,
     RESPONSE_TOGGLES,
+    SCROLLBAR_HOVER,
+    SCROLLBAR_THUMB,
     TEXT_MAIN,
     TEXT_MUTED,
     TRIGGER_TOGGLES,
     TacticalToggle,
+    bind_focus_border,
     get_base_dir,
     get_evidence_dir,
     write_env_keys_atomically,
@@ -63,8 +68,14 @@ class SettingsMixin:
         ).pack(padx=15, pady=8, anchor="w")
         self.lock_banner.grid_remove()
 
-        scroll = ctk.CTkScrollableFrame(self.settings_frame, fg_color="transparent")
-        scroll.grid(row=2, column=0, sticky="nsew", padx=(15, 5))
+        scroll = ctk.CTkScrollableFrame(
+            self.settings_frame,
+            fg_color="transparent",
+            scrollbar_fg_color=BG_APP,
+            scrollbar_button_color=SCROLLBAR_THUMB,
+            scrollbar_button_hover_color=SCROLLBAR_HOVER,
+        )
+        scroll.grid(row=2, column=0, sticky="nsew", padx=(15, 8))
         scroll.grid_columnconfigure(0, weight=1)
 
         # -- access
@@ -74,14 +85,17 @@ class SettingsMixin:
             "New master PIN",
             "4–8 digits. Leave blank to keep the current PIN.",
             "",
-            width=150,
+            width=180,
             show="•",
         )
         self.ent_pin_confirm = self._add_field(
-            body, "Confirm PIN", "Re-enter the new PIN.", "", width=150, show="•"
+            body, "Confirm PIN", "Re-enter the new PIN.", "", width=180, show="•"
+        )
+        ctk.CTkFrame(body, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).pack(
+            fill="x", padx=20
         )
         ctrl = ctk.CTkFrame(body, fg_color="transparent")
-        ctrl.pack(fill="x", padx=20, pady=(4, 12))
+        ctrl.pack(fill="x", padx=20, pady=10)
         self.chk_show_pin = ctk.CTkCheckBox(
             ctrl,
             text="show PIN",
@@ -108,7 +122,7 @@ class SettingsMixin:
             "Pushover API Token",
             "Application token from pushover.net. Stored locally in .env.",
             "",
-            width=240,
+            width=260,
             show="•",
         )
         self.ent_pushover_user = self._add_field(
@@ -116,11 +130,14 @@ class SettingsMixin:
             "Pushover User Key",
             "Your Pushover user/group key from pushover.net.",
             "",
-            width=240,
+            width=260,
             show="•",
         )
+        ctk.CTkFrame(body, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).pack(
+            fill="x", padx=20
+        )
         diag_row = ctk.CTkFrame(body, fg_color="transparent")
-        diag_row.pack(fill="x", padx=20, pady=(4, 12))
+        diag_row.pack(fill="x", padx=20, pady=10)
         self.btn_test_alert = ctk.CTkButton(
             diag_row,
             text="[ TEST ALERT ]",
@@ -242,14 +259,13 @@ class SettingsMixin:
         )
 
         # -- sticky save bar
-        save_bar = ctk.CTkFrame(
-            self.settings_frame,
-            fg_color=BG_APP,
-            corner_radius=0,
-            border_width=1,
-            border_color=BORDER_COLOR,
+        save_wrap = ctk.CTkFrame(self.settings_frame, fg_color=BG_APP, corner_radius=0)
+        save_wrap.grid(row=3, column=0, sticky="ew")
+        ctk.CTkFrame(save_wrap, height=1, fg_color=BORDER_COLOR, corner_radius=0).pack(
+            fill="x"
         )
-        save_bar.grid(row=3, column=0, sticky="ew")
+        save_bar = ctk.CTkFrame(save_wrap, fg_color=BG_APP, corner_radius=0)
+        save_bar.pack(fill="x")
         self.lbl_save_status = ctk.CTkLabel(
             save_bar, text="", font=FONT_MAIN, text_color=TEXT_MUTED
         )
@@ -311,11 +327,11 @@ class SettingsMixin:
 
     def _setting_row(self, parent, title, hint):
         if parent.winfo_children():
-            ctk.CTkFrame(parent, height=1, fg_color="#181818", corner_radius=0).pack(
+            ctk.CTkFrame(parent, height=1, fg_color=DIVIDER_COLOR, corner_radius=0).pack(
                 fill="x", padx=20
             )
         row = ctk.CTkFrame(parent, fg_color="transparent")
-        row.pack(fill="x", padx=20, pady=10)
+        row.pack(fill="x", padx=20, pady=11)
         row.grid_columnconfigure(0, weight=1)
         text = ctk.CTkFrame(row, fg_color="transparent")
         text.grid(row=0, column=0, sticky="w")
@@ -330,7 +346,7 @@ class SettingsMixin:
             anchor="w",
             justify="left",
             wraplength=440,
-        ).pack(anchor="w")
+        ).pack(anchor="w", pady=(1, 0))
         control = ctk.CTkFrame(row, fg_color="transparent")
         control.grid(row=0, column=1, sticky="e", padx=(15, 0))
         return control
@@ -351,14 +367,16 @@ class SettingsMixin:
         ent = ctk.CTkEntry(
             ctrl,
             width=width,
+            height=30,
             corner_radius=0,
             font=FONT_LOG,
-            fg_color=BG_APP,
+            fg_color=BG_INPUT,
             text_color=COLOR_SAFE,
             border_color=BORDER_COLOR,
             show=show,
         )
         ent.pack(side="left")
+        bind_focus_border(ent)
         if value:
             ent.insert(0, str(value))
         if browse_cmd is not None:

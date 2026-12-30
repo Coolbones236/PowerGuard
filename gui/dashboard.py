@@ -9,7 +9,9 @@ import customtkinter as ctk
 from gui.common import (
     BG_APP,
     BG_CARD,
+    BG_INPUT,
     BORDER_COLOR,
+    BORDER_HOVER,
     CHART_H,
     CHART_W,
     COLOR_DANGER,
@@ -22,10 +24,13 @@ from gui.common import (
     FONT_MAIN,
     FONT_MAIN_B,
     LOG_MAX_ENTRIES,
+    SCROLLBAR_HOVER,
+    SCROLLBAR_THUMB,
     TEXT_DIM,
     TEXT_MAIN,
     TEXT_MUTED,
     append_history,
+    bind_focus_border,
     classify,
     clear_history,
     clip,
@@ -184,16 +189,17 @@ class DashboardMixin:
         self.lbl_log_state.pack(side="left", padx=10)
         self.ent_search = ctk.CTkEntry(
             head,
-            width=240,
+            width=250,
             height=28,
             corner_radius=0,
             font=FONT_HINT,
-            fg_color=BG_APP,
+            fg_color=BG_INPUT,
             border_color=BORDER_COLOR,
             text_color=TEXT_MAIN,
             placeholder_text="> search log... (Ctrl+F)",
         )
         self.ent_search.pack(side="right")
+        bind_focus_border(self.ent_search)
         self.ent_search.bind("<KeyRelease>", lambda e: self._on_search())
         self.ent_search.bind("<Escape>", lambda e: self._clear_search())
 
@@ -256,11 +262,13 @@ class DashboardMixin:
         self.textbox = ctk.CTkTextbox(
             log_frame,
             font=FONT_LOG,
-            fg_color=BG_APP,
+            fg_color=BG_INPUT,
             corner_radius=0,
             border_width=1,
             border_color="#1c1c1c",
             border_spacing=10,
+            scrollbar_button_color=SCROLLBAR_THUMB,
+            scrollbar_button_hover_color=SCROLLBAR_HOVER,
             height=220,
         )
         self.textbox.grid(row=2, column=0, sticky="nsew", padx=15, pady=(10, 15))
@@ -334,17 +342,29 @@ class DashboardMixin:
         canvas, led_id = led_tuple
         canvas.itemconfig(led_id, fill=color)
 
-    def _make_clickable(self, widget, callback):
+    def _make_clickable(self, widget, callback, card_root=None):
+        root = card_root or widget
         try:
             widget.configure(cursor="hand2")
         except Exception:
             pass
         widget.bind("<Button-1>", lambda e: callback(), add="+")
+        if card_root is None:
+            widget.bind(
+                "<Enter>",
+                lambda _e, r=root: r.configure(border_color=BORDER_HOVER),
+                add="+",
+            )
+            widget.bind(
+                "<Leave>",
+                lambda _e, r=root: r.configure(border_color=BORDER_COLOR),
+                add="+",
+            )
         if type(widget).__name__ == "CTkFrame":
             for child in widget.winfo_children():
                 name = type(child).__name__
                 if name.startswith("CTk") and name != "CTkCanvas":
-                    self._make_clickable(child, callback)
+                    self._make_clickable(child, callback, card_root=root)
 
     def _show_alarms(self):
         self.select_frame("dashboard")

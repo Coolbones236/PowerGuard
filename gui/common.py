@@ -21,18 +21,25 @@ except ImportError:
 
 # --- SENTINEL TACTICAL TERMINAL DESIGN SYSTEM ---
 BG_APP = "#000000"
-BG_SIDEBAR = "#000000"
-BG_CARD = "#050505"
-BG_RAISED = "#0a1a0a"
+BG_SIDEBAR = "#030303"
+BG_CARD = "#080808"
+BG_CARD_HOVER = "#0c120c"
+BG_RAISED = "#0a1f0a"
+BG_INPUT = "#040404"
 COLOR_SAFE = "#00ff00"
+COLOR_SAFE_DIM = "#00cc00"
 COLOR_AMBER = "#ffb000"
 COLOR_WARN = "#ff2a2a"
 COLOR_DANGER = "#ff2a2a"
-TEXT_MAIN = "#e6e6e6"
-TEXT_MUTED = "#7a7a7a"
-TEXT_DIM = "#4a4a4a"
-BORDER_COLOR = "#2a2a2a"
-BORDER_GREEN = "#005500"
+TEXT_MAIN = "#ebebeb"
+TEXT_MUTED = "#888888"
+TEXT_DIM = "#525252"
+BORDER_COLOR = "#262626"
+BORDER_HOVER = "#3d3d3d"
+BORDER_GREEN = "#006600"
+DIVIDER_COLOR = "#1a1a1a"
+SCROLLBAR_THUMB = "#222222"
+SCROLLBAR_HOVER = "#009900"
 
 FONT_APP_TITLE = ("Consolas", 20, "bold")
 FONT_APP_SUB = ("Consolas", 10)
@@ -308,6 +315,20 @@ def battery_text() -> str:
     if not b.power_plugged and b.secsleft and 0 < b.secsleft < 86400 * 7:
         txt += f" · ~{b.secsleft // 3600}H {(b.secsleft % 3600) // 60:02d}M LEFT"
     return txt
+
+
+def bind_focus_border(entry, normal_color: str = BORDER_COLOR, focus_color: str = COLOR_SAFE):
+    """Highlight an entry widget border while focused."""
+    def _on_focus_in(_event=None):
+        if str(entry.cget("border_color")) != COLOR_DANGER:
+            entry.configure(border_color=focus_color)
+
+    def _on_focus_out(_event=None):
+        if str(entry.cget("border_color")) != COLOR_DANGER:
+            entry.configure(border_color=normal_color)
+
+    entry.bind("<FocusIn>", _on_focus_in, add="+")
+    entry.bind("<FocusOut>", _on_focus_out, add="+")
 
 
 def make_led(parent, bg, size=8):
